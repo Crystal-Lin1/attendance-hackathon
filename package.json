@@ -1,0 +1,24 @@
+{
+  "name": "attendance-hackathon",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Crystal-Lin1/attendance-hackathon.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Crystal-Lin1/attendance-hackathon/issues"
+  },
+  "homepage": "https://github.com/Crystal-Lin1/attendance-hackathon#readme",
+  "devDependencies": {
+    "@google/clasp": "^3.4.1"
+  }
+}

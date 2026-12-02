@@ -1,0 +1,10 @@
+# Local Node dependencies (package-lock.json remains versioned)
+node_modules/
+
+# Each contributor's Apps Script project binding / Script ID
+.clasp.json
+
+# Local-only configuration and secrets
+.env
+.env.*
+!.env.example
