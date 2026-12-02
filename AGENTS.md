@@ -14,6 +14,17 @@ data model:
 The Google Form is the reliable fallback demo. Both paths must write attendance
 to the shared `Scans` sheet/table.
 
+### Delivery priority
+
+- The committed MVP is the **JavaScript baby version**: Google Form attendance
+  with required email, automatic timestamp, and an activity dropdown, written
+  to the shared `Scans` table by Apps Script.
+- Build and verify this version first. The team should have a complete working
+  Form-to-Sheets demo before starting NFC work.
+- The NFC simulator and related features are optional stretch work. Start them
+  only if the baby version is working and time remains; they must not put the
+  fallback demo at risk.
+
 ## Technology and boundaries
 
 - **Backend/API:** Google Apps Script web app using `doGet` and `doPost`.
