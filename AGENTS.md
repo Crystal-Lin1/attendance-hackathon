@@ -133,9 +133,11 @@ Prefer adding fields over silently changing existing ones.
 
 ## Ownership and division of labor
 
-### Person A — data layer and API
+### Person A — Form and data handling
 
-- First branch: `feat/data-api-foundation`.
+- First branch: `feat/form-data-foundation`.
+- Create/configure the Google Form with required email and required activity
+  dropdown; document Form ID and manual settings.
 - Create the four MVP sheets, exact headers, UUID generation, batched data
   helpers, and foreign-key validation.
 - Seed students, events, one NFC device per event, and one virtual Form device
@@ -148,18 +150,15 @@ Prefer adding fields over silently changing existing ones.
 - Test accepted, duplicate, unknown student/tag, unknown device, and broken
   device-event reference cases before requesting review.
 
-### Person B — interface, Form, and demo
+### Person B — user interface
 
-- First branch: `feat/form-and-ui-shell`.
-- Create/configure the Google Form with required email and required activity
-  dropdown; document Form ID and manual settings.
+- First branch: `feat/ui-shell`.
 - Build the HTML Service scan simulator, dashboard, and student-history UI
   against the API contract above (use temporary static fixtures until the API is
   available).
 - Use API operations only; do not access Sheets directly from client code.
 - Display clear success, duplicate, and error states in the simulator.
-- Design demo-friendly names/events and maintain the demo script.
-- Test the Form, simulator, dashboard, and student-history paths before review.
+- Test the simulator, dashboard, and student-history paths before review.
 
 ### Shared responsibilities
 
@@ -170,8 +169,8 @@ Prefer adding fields over silently changing existing ones.
 
 Suggested code ownership, subject to the actual Apps Script file layout:
 
-- Person A: backend/data/validation/setup/seed files.
-- Person B: HTML templates, client JavaScript, CSS, and demo documentation.
+- Person A: Form configuration, backend/data/validation/setup/seed files.
+- Person B: HTML templates, client JavaScript, and CSS.
 - Both: manifest, README, schema/API-contract documentation.
 
 Do not make cross-boundary changes without notifying the file owner.
@@ -355,9 +354,9 @@ reconcile the intended code through Git before another push.
 ### Day 1
 
 - Create the two branches and confirm Git/Clasp setup for both developers.
-- Person A: create/seed the four-sheet MVP and implement Form-to-`Scans`.
-- Person B: configure the Form and build a UI shell from the documented API
-  fixtures.
+- Person A: configure the Form, create/seed the four-sheet MVP, and implement
+  Form-to-`Scans`.
+- Person B: build a UI shell from the documented API fixtures.
 - End-of-day acceptance test: a known student submits the Form and one valid
   `form` scan appears in `Scans` using that event's virtual Form device.
 
