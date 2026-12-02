@@ -182,6 +182,51 @@ Do not make cross-boundary changes without notifying the file owner.
   Git. Recreate them through `setup()` where possible and document remaining
   manual steps in the README.
 
+### Branches and feature-sized changes
+
+- Split implementation into small, reviewable features. Each branch should
+  deliver one coherent capability or a tightly related foundation, rather than
+  mixing unrelated backend, UI, and setup work.
+- Use the branch pattern `<type>/<short-kebab-case-name>`, for example:
+  `feat/form-submit-handler`, `feat/seed-data`, `fix/duplicate-form-scan`, or
+  `docs/clasp-setup`.
+- Keep branches focused and merge them through pull requests into `main`.
+- Coordinate before parallel branches change the same files, schema, or API
+  contract. Prefer separate files/interfaces where practical, then integrate
+  through Git and review.
+
+### Conventional Commits
+
+Write commit messages using Conventional Commits:
+
+```text
+<type>(optional-scope): <imperative summary>
+```
+
+Use a lowercase type and concise imperative summary. Common types for this
+project:
+
+- `feat`: add a user-facing capability or API behavior
+- `fix`: correct a defect
+- `docs`: documentation-only change
+- `refactor`: restructure without changing behavior
+- `test`: add or change tests
+- `chore`: tooling, dependencies, or maintenance
+
+Examples:
+
+```text
+feat(form): write submissions to scans
+feat(data): seed demo students and events
+fix(scan): reject duplicate submissions
+docs: clarify clasp deployment workflow
+chore: add clasp development dependency
+```
+
+Use `!` for a breaking change and explain it in the commit body, for example
+`feat(api)!: rename scan request fields`. Keep each commit focused on one
+logical change and review `git diff --staged` before committing.
+
 ### Local setup
 
 The repository uses local Clasp tooling:
