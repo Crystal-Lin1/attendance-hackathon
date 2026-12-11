@@ -1,0 +1,353 @@
+    <script>
+      let activities = [];
+      let students = [];
+      let attendanceRows = [];
+      const $ = (id) => document.getElementById(id);
+      const dateFrom = $("date-from");
+      const dateTo = $("date-to");
+      const activityFilter = $("activity-filter");
+      const studentSearch = $("student-search");
+      let selectedStudentId = null;
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[character]);
+      }
+
+      function getFilteredRows() {
+        const from = dateFrom.value;
+        const to = dateTo.value;
+        const activity = activityFilter.value;
+        return attendanceRows.filter((row) =>
+          row.date >= from &&
+          row.date <= to &&
+          (activity === "all" || row.activity === activity)
+        );
+      }
+
+      function populateActivityFilter(rows) {
+        const selectedActivity = activityFilter.value;
+        activities = Array.from(new Set(rows.map((row) => row.activity)))
+          .sort((a, b) => a.localeCompare(b));
+        activityFilter.innerHTML = '<option value="all">All activities</option>';
+        activities.forEach((activity) => {
+          const option = document.createElement("option");
+          option.value = activity;
+          option.textContent = activity;
+          activityFilter.append(option);
+        });
+        activityFilter.value = activities.includes(selectedActivity)
+          ? selectedActivity
+          : "all";
+      }
+
+      function summarizeStudents(rows) {
+        const summaries = new Map();
+        rows.forEach((row) => {
+          const student = students.find((item) => item.id === row.studentId);
+          if (!student) return;
+          if (!summaries.has(student.id)) {
+            summaries.set(student.id, {
+              ...student,
+              checkins: 0,
+              dates: new Set()
+            });
+          }
+          const summary = summaries.get(student.id);
+          summary.checkins += 1;
+          summary.dates.add(row.date);
+        });
+        return Array.from(summaries.values()).map((student) => ({
+          ...student,
+          distinctDates: student.dates.size
+        }));
+      }
+
+      function updateSummary(rows, studentSummaries) {
+        const activeActivities = new Set(rows.map((row) => row.activity));
+        $("total-checkins").textContent = rows.length.toLocaleString();
+        $("unique-students").textContent = studentSummaries.length.toLocaleString();
+        $("active-clubs").textContent = activeActivities.size.toLocaleString();
+      }
+
+      function drawTrend(rows) {
+        const svg = $("trend-chart");
+        if (!rows.length) {
+          svg.innerHTML = "";
+          $("trend-chart-wrap").innerHTML =
+            '<div class="chart-empty">No attendance for this selection.</div>';
+          return;
+        }
+
+        if (!$("trend-chart")) {
+          $("trend-chart-wrap").innerHTML =
+            '<svg class="trend-chart" id="trend-chart" viewBox="0 0 620 225" role="img" aria-label="Daily attendance trend"></svg>';
+        }
+        const chart = $("trend-chart");
+        const counts = new Map();
+        rows.forEach((row) => counts.set(row.date, (counts.get(row.date) || 0) + 1));
+        const points = Array.from(counts.entries()).sort(([a], [b]) => a.localeCompare(b));
+        const width = 620;
+        const height = 225;
+        const left = 39;
+        const right = 12;
+        const top = 14;
+        const bottom = 34;
+        const plotWidth = width - left - right;
+        const plotHeight = height - top - bottom;
+        const maxValue = Math.max(4, Math.ceil(Math.max(...points.map((point) => point[1])) / 4) * 4);
+        const x = (index) => points.length === 1
+          ? left + plotWidth / 2
+          : left + (index * plotWidth) / (points.length - 1);
+        const y = (value) => top + plotHeight - (value / maxValue) * plotHeight;
+        const linePoints = points.map((point, index) => `${x(index)},${y(point[1])}`).join(" ");
+        const areaPoints = `${left},${top + plotHeight} ${linePoints} ${left + plotWidth},${top + plotHeight}`;
+        const grid = [];
+        for (let value = 0; value <= maxValue; value += maxValue / 4) {
+          const position = y(value);
+          grid.push(
+            `<line class="gridline" x1="${left}" y1="${position}" x2="${width - right}" y2="${position}"></line>`,
+            `<text class="axis-label" x="${left - 10}" y="${position + 3}" text-anchor="end">${Math.round(value)}</text>`
+          );
+        }
+        const labels = points.map(([date], index) => {
+          if (points.length > 10 && index % 2 !== 0 && index !== points.length - 1) return "";
+          const label = new Date(`${date}T12:00:00`).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric"
+          });
+          return `<text class="axis-label" x="${x(index)}" y="${height - 8}" text-anchor="middle">${label}</text>`;
+        }).join("");
+        const dots = points.map(([date, count], index) =>
+          `<circle class="trend-dot" cx="${x(index)}" cy="${y(count)}" r="4"><title>${date}: ${count} check-ins</title></circle>`
+        ).join("");
+
+        chart.innerHTML = `
+          <defs>
+            <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#55a67d" stop-opacity=".2"></stop>
+              <stop offset="100%" stop-color="#55a67d" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          ${grid.join("")}
+          <polygon class="trend-area" points="${areaPoints}"></polygon>
+          <polyline class="trend-line" points="${linePoints}"></polyline>
+          ${dots}
+          ${labels}
+        `;
+      }
+
+      function drawActivityBars(rows) {
+        const counts = new Map();
+        rows.forEach((row) =>
+          counts.set(row.activity, (counts.get(row.activity) || 0) + 1)
+        );
+        const maxCount = Math.max(1, ...counts.values());
+        const sorted = Array.from(counts.entries())
+          .filter(([, count]) => count > 0)
+          .sort((a, b) => b[1] - a[1]);
+        const colors = ["#1d7655", "#6388d9", "#e4a344", "#9475cb"];
+        $("activity-bars").innerHTML = sorted.length
+          ? sorted.map(([activity, count], index) => {
+              const percent = rows.length ? Math.round((count / rows.length) * 100) : 0;
+              return `
+                <div class="activity-row" aria-label="${escapeHtml(activity)}, ${count} check-ins, ${percent}%">
+                  <span class="activity-name">${escapeHtml(activity)} <span class="panel-description">(${percent}%)</span></span>
+                  <div class="bar-track" aria-hidden="true">
+                    <div class="bar-fill" style="width:${(count / maxCount) * 100}%;background:${colors[index % colors.length]}"></div>
+                  </div>
+                  <span class="bar-count">${count}</span>
+                </div>
+              `;
+            }).join("")
+          : '<div class="chart-empty">No activities for this selection.</div>';
+      }
+
+      function renderStudentTable(summaries) {
+        const search = studentSearch.value.trim().toLowerCase();
+        const filtered = summaries
+          .filter((student) =>
+            `${student.name} ${student.osis} ${student.email}`
+              .toLowerCase()
+              .includes(search)
+          )
+          .sort((a, b) => b.checkins - a.checkins || a.name.localeCompare(b.name));
+
+        $("student-count").textContent =
+          `${filtered.length} ${filtered.length === 1 ? "student" : "students"}`;
+        $("student-rows").innerHTML = filtered.length
+          ? filtered.map((student) => `
+              <tr>
+                <td><button class="student-link" type="button" data-student-id="${escapeHtml(student.id)}">${escapeHtml(student.name)}</button></td>
+                <td>${escapeHtml(student.osis)}</td>
+                <td>${escapeHtml(student.email)}</td>
+                <td>${student.checkins}</td>
+                <td>${student.distinctDates}</td>
+              </tr>
+            `).join("")
+          : '<tr><td class="empty-row" colspan="5">No students match these filters.</td></tr>';
+
+        $("student-rows").querySelectorAll("[data-student-id]").forEach((button) => {
+          button.addEventListener("click", () => showHistory(button.dataset.studentId));
+        });
+      }
+
+      function showHistory(studentId) {
+        const student = students.find((item) => item.id === studentId);
+        if (!student) return;
+        selectedStudentId = studentId;
+        const rows = getFilteredRows()
+          .filter((row) => row.studentId === studentId)
+          .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+        const history = new Map();
+        rows.forEach((row) => {
+          const key = `${row.date}|${row.activity}`;
+          if (!history.has(key)) {
+            history.set(key, { date: row.date, activity: row.activity, checkins: 0 });
+          }
+          history.get(key).checkins += 1;
+        });
+        $("history-student").textContent = `${student.name} · OSIS ${student.osis}`;
+        $("history-list").innerHTML = history.size
+          ? Array.from(history.values()).map((entry) => `
+              <div class="history-item">
+                <span>${escapeHtml(entry.activity)}</span>
+                <span class="history-date">${new Date(`${entry.date}T12:00:00`).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric"
+                })}</span>
+                <span class="repeat-badge ${entry.checkins >= 2 ? "is-repeat" : ""}">
+                  ${entry.checkins >= 2
+                    ? `Repeat · ${entry.checkins} check-ins`
+                    : `${entry.checkins} check-in`}
+                </span>
+              </div>
+            `).join("")
+          : '<p class="panel-description">No check-ins for this student in the selected filters.</p>';
+        $("history-panel").classList.remove("hidden");
+        $("history-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function renderDashboard() {
+        const from = dateFrom.value;
+        const to = dateTo.value;
+        const message = $("filter-message");
+        if (from && to && from > to) {
+          message.textContent = "Choose a start date on or before the end date.";
+          return;
+        }
+        message.textContent = "";
+        const rows = getFilteredRows();
+        const summaries = summarizeStudents(rows);
+        updateSummary(rows, summaries);
+        drawTrend(rows);
+        drawActivityBars(rows);
+        renderStudentTable(summaries);
+        if (selectedStudentId && !$("history-panel").classList.contains("hidden")) {
+          showHistory(selectedStudentId);
+        }
+      }
+
+      [dateFrom, dateTo, activityFilter].forEach((control) =>
+        control.addEventListener("change", renderDashboard)
+      );
+      studentSearch.addEventListener("input", renderDashboard);
+      $("reset-filters").addEventListener("click", () => {
+        setDefaultDateRange(attendanceRows);
+        activityFilter.value = "all";
+        studentSearch.value = "";
+        renderDashboard();
+      });
+      $("unique-students-link").addEventListener("click", () => {
+        $("students-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        studentSearch.focus({ preventScroll: true });
+      });
+      $("close-history").addEventListener("click", () => {
+        $("history-panel").classList.add("hidden");
+        selectedStudentId = null;
+      });
+
+      function setDataStatus(message, isError) {
+        const status = $("data-status");
+        status.textContent = message;
+        status.classList.toggle("is-error", Boolean(isError));
+      }
+
+      function setDefaultDateRange(rows) {
+        if (!rows.length) {
+          dateFrom.value = "";
+          dateTo.value = "";
+          return;
+        }
+        const latestDate = rows
+          .map((row) => row.date)
+          .sort()
+          .slice(-1)[0];
+        const startDate = new Date(`${latestDate}T00:00:00Z`);
+        startDate.setUTCDate(startDate.getUTCDate() - 29);
+        dateFrom.value = startDate.toISOString().slice(0, 10);
+        dateTo.value = latestDate;
+      }
+
+      function connectDashboardData() {
+        if (typeof google === "undefined" || !google.script || !google.script.run) {
+          $("data-badge").textContent = "Not connected";
+          setDataStatus(
+            "Open this dashboard from the Apps Script web app to load Google Sheets data.",
+            true
+          );
+          renderDashboard();
+          return;
+        }
+
+        students = [];
+        attendanceRows = [];
+        populateActivityFilter([]);
+        setDataStatus("Loading attendance data from Google Sheets...");
+        renderDashboard();
+        google.script.run
+          .withSuccessHandler((data) => {
+            if (
+              !data ||
+              !Array.isArray(data.students) ||
+              !Array.isArray(data.attendanceRows) ||
+              !Number.isInteger(data.rejectedCount) ||
+              data.rejectedCount < 0
+            ) {
+              setDataStatus("Google Sheets returned an unexpected data format.", true);
+              return;
+            }
+
+            students = data.students;
+            attendanceRows = data.attendanceRows;
+            populateActivityFilter(attendanceRows);
+            setDefaultDateRange(attendanceRows);
+            $("data-badge").textContent = "Google Sheets";
+            setDataStatus(
+              data.rejectedCount
+                ? `Connected. Excluded ${data.rejectedCount} response(s) because the email was not in Students.`
+                : "Connected to Google Sheets."
+            );
+            renderDashboard();
+          })
+          .withFailureHandler((error) => {
+            students = [];
+            attendanceRows = [];
+            populateActivityFilter([]);
+            $("data-badge").textContent = "Data unavailable";
+            const message = error && error.message ? error.message : String(error);
+            setDataStatus(`Could not load attendance data: ${message}`, true);
+            renderDashboard();
+          })
+          .getDashboardData();
+      }
+
+      connectDashboardData();
+
+    </script>
