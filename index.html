@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="An after-school attendance dashboard connected to Google Sheets"
+      content="An after-school attendance dashboard"
     />
     <title>Attendance | Clubhouse</title>
     <style>
@@ -30,13 +30,18 @@
       }
 
       body {
-        min-width: 320px;
+        min-width: 0;
         margin: 0;
         background: var(--canvas);
         color: var(--ink);
         font:
-          14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-          "Segoe UI", sans-serif;
+          14px/1.5 Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
       }
 
       button,
@@ -100,18 +105,6 @@
         gap: 12px;
       }
 
-      .sample-badge {
-        padding: 5px 10px;
-        border: 1px solid #d5e8da;
-        border-radius: 999px;
-        background: #f2f8f3;
-        color: var(--green-dark);
-        font-size: 11px;
-        font-weight: 750;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-
       .avatar {
         display: grid;
         width: 34px;
@@ -137,6 +130,7 @@
 
       .page-heading {
         display: flex;
+        min-width: 0;
         align-items: flex-end;
         justify-content: space-between;
         gap: 20px;
@@ -172,6 +166,7 @@
 
       .filters {
         display: flex;
+        min-width: 0;
         flex-wrap: wrap;
         align-items: flex-end;
         gap: 12px;
@@ -184,6 +179,7 @@
 
       .filter-field {
         display: grid;
+        min-width: 0;
         gap: 5px;
       }
 
@@ -197,6 +193,7 @@
       .filter-field select,
       .table-tools input,
       .table-tools select {
+        min-width: 0;
         min-height: 38px;
         padding: 7px 10px;
         border: 1px solid var(--line);
@@ -237,10 +234,14 @@
       }
 
       .data-status {
-        min-height: 18px;
+        min-height: 0;
         margin: 5px 0 0;
         color: var(--muted);
         font-size: 11px;
+      }
+
+      .data-status:empty {
+        display: none;
       }
 
       .data-status.is-error {
@@ -315,7 +316,7 @@
 
       .content-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
         gap: 16px;
         margin-bottom: 16px;
       }
@@ -396,46 +397,103 @@
         font-size: 13px;
       }
 
-      .activity-bars {
+      .activity-chart-layout {
         display: grid;
-        gap: 15px;
-        padding: 14px 20px 20px;
-      }
-
-      .activity-row {
-        display: grid;
-        grid-template-columns: minmax(82px, 0.8fr) minmax(80px, 1.3fr) 34px;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
         align-items: center;
-        gap: 10px;
+        gap: 18px;
+        padding: 8px 20px 20px;
       }
 
-      .activity-name {
-        overflow: hidden;
-        font-size: 11px;
+      .activity-pie {
+        display: block;
+        width: 100%;
+        max-width: 210px;
+        height: auto;
+        justify-self: center;
+      }
+
+      .activity-legend {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .activity-legend-item {
+        display: grid;
+        grid-template-columns: 10px minmax(0, 1fr);
+        align-items: start;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .activity-swatch {
+        width: 10px;
+        height: 10px;
+        margin-top: 3px;
+        border-radius: 3px;
+      }
+
+      .activity-legend-name {
+        overflow-wrap: anywhere;
+        font-size: 12px;
         font-weight: 650;
-        text-overflow: ellipsis;
-        white-space: nowrap;
       }
 
-      .bar-track {
-        height: 9px;
-        overflow: hidden;
-        border-radius: 99px;
-        background: #eef1ee;
-      }
-
-      .bar-fill {
-        height: 100%;
-        min-width: 3px;
-        border-radius: inherit;
-        background: var(--green);
-        transition: width 180ms ease;
-      }
-
-      .bar-count {
+      .activity-legend-value {
         color: var(--muted);
         font-size: 11px;
-        text-align: right;
+      }
+
+      .activity-rank-list {
+        display: grid;
+        max-height: min(420px, 55vh);
+        gap: 0;
+        overflow-y: auto;
+        margin: 0;
+        padding: 4px 20px 14px;
+        list-style: none;
+        overscroll-behavior: contain;
+      }
+
+      .activity-rank-item {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        padding: 10px 0;
+        border-bottom: 1px solid #edf0ed;
+      }
+
+      .activity-rank-number {
+        color: var(--muted);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+      }
+
+      .activity-rank-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .activity-rank-metrics {
+        display: grid;
+        justify-items: end;
+        color: var(--ink);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .activity-rank-percent {
+        color: var(--muted);
+        font-size: 11px;
       }
 
       .table-panel {
@@ -462,12 +520,13 @@
 
       .table-tools {
         display: flex;
+        min-width: 0;
         flex-wrap: wrap;
         gap: 8px;
       }
 
       .table-tools input {
-        width: 185px;
+        width: min(185px, 100%);
       }
 
       .table-tools select {
@@ -559,6 +618,7 @@
 
       .history-item {
         display: flex;
+        min-width: 0;
         align-items: center;
         justify-content: space-between;
         gap: 14px;
@@ -583,23 +643,26 @@
         text-align: center;
       }
 
-      @media (max-width: 850px) {
+      @media (max-width: 900px) {
         main {
-          width: min(100% - 32px, 680px);
-          padding-top: 28px;
+          width: calc(100% - 40px);
+          padding-top: 30px;
         }
 
         .page-heading {
           align-items: flex-start;
           flex-direction: column;
+          gap: 16px;
         }
 
         .filters {
           width: 100%;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         .filter-field {
-          flex: 1 1 145px;
+          width: 100%;
         }
 
         .filter-field input,
@@ -608,58 +671,21 @@
           min-width: 0;
         }
 
-        .content-grid {
-          grid-template-columns: 1fr;
-        }
-
-      }
-
-      @media (max-width: 600px) {
-        .topbar {
-          min-height: 62px;
-          padding: 0 16px;
-        }
-
-        .profile-name,
         .range-separator {
           display: none;
         }
 
-        main {
-          width: calc(100% - 28px);
-          padding-top: 24px;
-        }
-
-        .kpi-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 10px;
-        }
-
-        .kpi-card {
-          min-height: 119px;
-          padding: 15px;
-        }
-
-        .kpi-value {
-          font-size: 26px;
-        }
-
-        .filters {
-          gap: 10px;
-          padding: 12px;
-        }
-
-        .filter-field {
-          flex-basis: calc(50% - 10px);
+        .activity-filter-field,
+        .filter-reset {
+          grid-column: 1 / -1;
         }
 
         .filter-reset {
-          flex: 1;
+          width: 100%;
         }
 
-        .panel-header {
-          padding-right: 15px;
-          padding-left: 15px;
+        .content-grid {
+          grid-template-columns: 1fr;
         }
 
         .table-header {
@@ -672,15 +698,190 @@
         .table-tools select {
           width: 100%;
         }
+      }
 
-        .lower-grid {
-          grid-template-columns: 1fr;
+      @media (max-width: 600px) {
+        .topbar {
+          min-height: 62px;
+          gap: 8px;
+          padding: 0 14px;
+        }
+
+        .profile-name {
+          font-size: 10px;
+        }
+
+        .topbar-right,
+        .profile {
+          gap: 8px;
+        }
+
+        main {
+          width: calc(100% - 28px);
+          padding-top: 22px;
+          padding-bottom: 40px;
+        }
+
+        .page-heading {
+          gap: 14px;
+          margin-bottom: 18px;
+        }
+
+        h1 {
+          font-size: clamp(26px, 8vw, 32px);
+        }
+
+        .filters {
+          gap: 9px;
+          padding: 11px;
+        }
+
+        .filter-field input,
+        .filter-field select,
+        .table-tools input,
+        .table-tools select {
+          font-size: 16px;
+        }
+
+        .kpi-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 9px;
+          margin-top: 10px;
+        }
+
+        .kpi-card {
+          min-height: 112px;
+          padding: 13px;
+        }
+
+        .kpi-value {
+          margin-top: 10px;
+          font-size: clamp(23px, 7vw, 27px);
+        }
+
+        .kpi-label {
+          font-size: 11px;
+        }
+
+        .kpi-icon {
+          width: 27px;
+          height: 27px;
+        }
+
+        .content-grid {
+          gap: 12px;
+          margin-bottom: 12px;
+        }
+
+        .panel-header {
+          padding: 16px 14px 9px;
+        }
+
+        .chart-wrap {
+          padding: 4px 8px 10px;
+        }
+
+        .trend-chart {
+          height: clamp(175px, 58vw, 225px);
+        }
+
+        .activity-chart-layout {
+          gap: 14px;
+          padding: 8px 14px 16px;
+        }
+
+        .activity-rank-list {
+          padding-right: 14px;
+          padding-left: 14px;
         }
 
         th,
         td {
-          padding-right: 13px;
-          padding-left: 13px;
+          padding: 11px 12px;
+        }
+
+        .history-content {
+          padding: 0 14px 15px;
+        }
+
+        .history-item {
+          flex-wrap: wrap;
+          gap: 5px 10px;
+        }
+
+        .history-item > span:first-child {
+          flex: 1 1 100%;
+          overflow-wrap: anywhere;
+          font-weight: 650;
+        }
+
+        .footer-note {
+          padding: 16px 8px 0;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .filters {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .activity-filter-field,
+        .filter-reset {
+          grid-column: auto;
+        }
+
+        .filter-field input[type="date"] {
+          width: 100%;
+          max-width: 100%;
+        }
+
+        .activity-chart-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .activity-pie {
+          width: min(100%, 190px);
+        }
+      }
+
+      @media (max-width: 380px) {
+        main {
+          width: calc(100% - 20px);
+        }
+
+        .topbar {
+          gap: 6px;
+          padding: 0 8px;
+        }
+
+        .brand {
+          gap: 7px;
+          font-size: 15px;
+        }
+
+        .brand-mark,
+        .avatar {
+          width: 28px;
+          height: 28px;
+        }
+
+        .topbar-right,
+        .profile {
+          gap: 5px;
+        }
+
+
+
+        .kpi-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .kpi-card {
+          min-height: 100px;
+        }
+
+        .history-item > span:not(:first-child) {
+          font-size: 11px;
         }
       }
     </style>
@@ -693,7 +894,6 @@
           <span>clubhouse</span>
         </div>
         <div class="topbar-right">
-          <span class="sample-badge" id="data-badge">Connecting...</span>
           <div class="profile">
             <span class="avatar" aria-hidden="true">AD</span>
             <span class="profile-name">Admin</span>
@@ -718,7 +918,7 @@
               <label for="date-to">To</label>
               <input id="date-to" type="date" />
             </div>
-            <div class="filter-field">
+            <div class="filter-field activity-filter-field">
               <label for="activity-filter">Activity</label>
               <select id="activity-filter" aria-label="Filter by activity">
                 <option value="all">All activities</option>
@@ -782,11 +982,13 @@
           <article class="panel">
             <div class="panel-header">
               <div>
-                <h2>Check-ins by activity</h2>
-                <p class="panel-description">Share of visits in this period</p>
+                <h2>Activity breakdown</h2>
+                <p class="panel-description" id="activity-description">
+                  Share of visits in this period
+                </p>
               </div>
             </div>
-            <div class="activity-bars" id="activity-bars"></div>
+            <div id="activity-chart"></div>
           </article>
         </section>
 
@@ -848,9 +1050,6 @@
           </div>
         </section>
 
-        <p class="footer-note">
-          Attendance is loaded from the Google Sheet configured for this Apps Script project.
-        </p>
       </main>
     </div>
     <?!= include('JavaScript'); ?>

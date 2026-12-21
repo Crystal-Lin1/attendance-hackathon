@@ -5,7 +5,8 @@ function myFunction() {
 function doGet() {
   return HtmlService.createTemplateFromFile("index")
     .evaluate()
-    .setTitle("Attendance Dashboard");
+    .setTitle("Attendance Dashboard")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1");
 }
 
 function include(filename) {
