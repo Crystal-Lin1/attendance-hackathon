@@ -1,0 +1,79 @@
+# After-School Attendance
+
+A Google Apps Script app that records after-school club attendance in Google Sheets and lets staff review it.
+
+> **Temporary project:** this project uses Google Forms, as a stopgap until NFC attendance works. 
+
+## Features
+
+- **Check-in:** each room has its own Google Form, opened by QR code.
+- **Sync:** responses from all rooms are collected into one Sheet every 5 minutes.
+- **Admin dashboard:** shows attendance using the synced responses and the student list.
+- **Student history:** shows an individual student's past attendance.
+- **Room and club setup:** rooms and their clubs are listed in the Sheet and used to build the forms.
+
+## How it works
+
+1. A student submits the form for their room.
+2. `syncResponses` rewrites the responses tab from all room forms. It skips runs outside 6am-7pm New York time.
+3. The dashboard and student history read from the Sheet.
+
+## Data
+
+| Tab | Columns (data starts on row 2) |
+| --- | --- |
+| `Students` | `LastName`, `FirstName`, `Student DOE Email` |
+| `Rooms` | room, form link, edit link, QR doc link (master QR doc link in G1) |
+| `Clubs` | room, club |
+| Responses (name set by `RESPONSES_TAB`) | `Timestamp`, `Email Address`, `Room Number`, `Activity/Club` |
+
+## Getting started
+
+### Requirements
+
+- A Google account
+- A Google Sheet with the tabs above
+- A template Google Form
+
+### Projects
+
+The main script is attached to the main Sheet. For development, each person uses their own standalone script and copy of the Sheet. The Sheet menu only works in the attached script, so run functions from the editor in dev.
+
+### Installation
+
+1. Fill in the room column of `Rooms`, plus `Clubs` and `Students`. In a dev copy, first clear the old links in `Rooms`.
+2. Open the script editor (main: **Extensions > Apps Script**; dev: a new project at script.google.com).
+3. Copy the code files from this repo into the editor, keeping the same names.
+4. In **Project Settings > Script Properties**, set `SPREADSHEET_ID` and `TEMPLATE_FORM_ID`.
+5. Run these in order and approve the permission prompts:
+
+   | Function | What it does |
+   | --- | --- |
+   | `createRoomForms` | Creates and publishes a form for each room |
+   | `updateClubChoices` | Fills each form's club list; rerun after editing `Clubs` |
+   | `makeQrDocs` | Makes a QR doc per room and a master doc |
+   | `syncResponses` | Syncs once, so you can check a test submission |
+   | `enableAutoRefresh` | Starts the 5-minute sync |
+
+6. On the **Triggers** page, turn on failure emails for the sync.
+
+In the main project, only one person should run `enableAutoRefresh`.
+
+## Known limitations
+
+- One broken edit link stops the whole sync.
+- Manual edits to the responses tab are overwritten.
+- QR codes come from api.qrserver.com, which receives the form links.
+- Sync time has not been tested with all forms (about 37 planned).
+
+## Contributing
+
+**Clasp (allows version control) does not work for this project due to NYCDOE restrictions.** Move code between this repo and Apps Script by copy-paste.
+
+1. Branch from `main`: `feat/...`, `fix/...` or `docs/...`.
+2. Test in your dev project, then copy your changes into the branch the same day.
+3. Use [Conventional Commits](https://www.conventionalcommits.org/): `<type>: <summary>`, with types such as `feat`, `fix`, `docs`, `refactor` and `chore`. Example: `feat: add student search`.
+4. Open a pull request for the other person to review.
+5. After merging, one person copies the files into the main project. Don't edit code there directly. If the dashboard is a web app, deploy a new version too.
+
+Never commit spreadsheet IDs, form IDs, edit links or real student data.
