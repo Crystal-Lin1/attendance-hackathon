@@ -44,7 +44,18 @@ The main script is attached to the main Sheet. For development, each person uses
 1. Fill in the room column of `Rooms`, plus `Clubs` and `Students`. In a dev copy, first clear the old links in `Rooms`.
 2. Open the script editor (main: **Extensions > Apps Script**; dev: a new project at script.google.com).
 3. Copy the code files from this repo into the editor, keeping the same names.
-4. In **Project Settings > Script Properties**, set `SPREADSHEET_ID` and `TEMPLATE_FORM_ID`.
+4. In **Project Settings > Script Properties**, add these properties:
+
+   | Property | Value |
+   | --- | --- |
+   | `SPREADSHEET_ID` | ID of the Google Sheet |
+   | `TEMPLATE_FORM_ID` | ID of the template Google Form |
+   | `TITLE_PREFIX` | Prefix for created form titles (for example, `After-school Attendance`) |
+   | `ROOMS_TAB` | Name of the rooms tab (for example, `Rooms`) |
+   | `CLUBS_TAB` | Name of the clubs tab (for example, `Clubs`) |
+   | `RESPONSES_TAB` | Name for the generated responses tab (for example, `Responses`) |
+
+   Sheet tab names are read from these properties, so they can be changed without editing the code.
 5. Run these in order and approve the permission prompts:
 
    | Function | What it does |

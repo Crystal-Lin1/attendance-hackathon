@@ -1,7 +1,7 @@
 // Makes a printable QR Doc per room plus a master Doc (link in G1). See README.
 function makeQrDocs() {
   const ss = getSS();
-  const sheet = ss.getSheetByName('Rooms');
+  const sheet = getConfiguredSheet(ss, 'ROOMS_TAB');
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return;
 
