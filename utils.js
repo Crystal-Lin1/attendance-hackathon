@@ -6,17 +6,15 @@ function getScriptProperty(name) {
   return value.trim();
 }
 
-function getConfiguredSheet(ss, propertyName) {
-  const sheetName = getScriptProperty(propertyName);
+function getConfiguredSheet(ss, sheetName) {
   const sheet = ss.getSheetByName(sheetName);
   if (!sheet) {
-    throw new Error(`No sheet named "${sheetName}" (from Script Property "${propertyName}")`);
+    throw new Error(`No sheet named "${sheetName}" (check config.js)`);
   }
   return sheet;
 }
 
-function getOrCreateConfiguredSheet(ss, propertyName) {
-  const sheetName = getScriptProperty(propertyName);
+function getOrCreateConfiguredSheet(ss, sheetName) {
   return ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
 }
 

@@ -3,13 +3,12 @@
 // Creates any missing room forms and publishes them all. Safe to re-run.
 function createRoomForms() {
   const ss = getSS();
-  const sheet = getConfiguredSheet(ss, 'ROOMS_TAB');
+  const sheet = getConfiguredSheet(ss, CONFIG.ROOMS_TAB);
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return;
 
   const rows = sheet.getRange(2, 1, lastRow - 1, 3).getValues();
   const templateFile = DriveApp.getFileById(getScriptProperty('TEMPLATE_FORM_ID'));
-  const titlePrefix = getScriptProperty('TITLE_PREFIX');
 
   rows.forEach((row, i) => {
     const room = String(row[0]).trim();
@@ -21,7 +20,7 @@ function createRoomForms() {
     if (row[2]) {
       form = FormApp.openByUrl(row[2]);
     } else {
-      const title = `${titlePrefix} - Room ${room}`;
+      const title = `${CONFIG.TITLE_PREFIX} - Room ${room}`;
       const copy = templateFile.makeCopy(title);
       form = FormApp.openById(copy.getId());
 
@@ -49,7 +48,7 @@ function createRoomForms() {
 // Rebuilds RESPONSES_TAB from all room forms. Manual edits to that tab are lost.
 function syncResponses() {
   const ss = getSS();
-  const rooms = getConfiguredSheet(ss, 'ROOMS_TAB');
+  const rooms = getConfiguredSheet(ss, CONFIG.ROOMS_TAB);
   const lastRow = rooms.getLastRow();
   if (lastRow < 2) return;
   const hour = Number(Utilities.formatDate(new Date(), 'America/New_York', 'H'));
@@ -99,7 +98,7 @@ function syncResponses() {
   records.sort((a, b) => a[0] - b[0]);
 
   const out = [COLUMNS].concat(records);
-  const sheet = getOrCreateConfiguredSheet(ss, 'RESPONSES_TAB');
+  const sheet = getOrCreateConfiguredSheet(ss, CONFIG.RESPONSES_TAB);
   sheet.clear();
   sheet.getRange(1, 1, out.length, COLUMNS.length).setValues(out);
   sheet.setFrozenRows(1);
@@ -116,7 +115,7 @@ function enableAutoRefresh() {
 // Sets each form's club choices from the Clubs tab. Re-run after editing it.
 function updateClubChoices() {
   const ss = getSS();
-  const clubsSheet = getConfiguredSheet(ss, 'CLUBS_TAB');
+  const clubsSheet = getConfiguredSheet(ss, CONFIG.CLUBS_TAB);
   const clubRows = clubsSheet.getRange(2, 1, clubsSheet.getLastRow() - 1, 2).getValues();
 
   const byRoom = {};
@@ -127,7 +126,7 @@ function updateClubChoices() {
     (byRoom[room] = byRoom[room] || []).push(club);
   });
 
-  const rooms = getConfiguredSheet(ss, 'ROOMS_TAB');
+  const rooms = getConfiguredSheet(ss, CONFIG.ROOMS_TAB);
   const lastRow = rooms.getLastRow();
   if (lastRow < 2) return;
 

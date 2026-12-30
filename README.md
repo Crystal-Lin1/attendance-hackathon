@@ -43,20 +43,18 @@ The main script is attached to the main Sheet. For development, each person uses
 
 1. Fill in the room column of `Rooms`, plus `Clubs` and `Students`. In a dev copy, first clear the old links in `Rooms`.
 2. Open the script editor (main: **Extensions > Apps Script**; dev: a new project at script.google.com).
-3. Copy the code files from this repo into the editor, keeping the same names.
-4. In **Project Settings > Script Properties**, add these properties:
+3. Copy the code files from this repo into the editor, including `config.js`.
+4. In `config.js`, set the non-sensitive configuration values:
 
-   | Property | Value |
+   | Setting | Value |
    | --- | --- |
-   | `SPREADSHEET_ID` | ID of the Google Sheet |
-   | `TEMPLATE_FORM_ID` | ID of the template Google Form |
-   | `TITLE_PREFIX` | Prefix for created form titles (for example, `After-school Attendance`) |
-   | `ROOMS_TAB` | Name of the rooms tab (for example, `Rooms`) |
-   | `CLUBS_TAB` | Name of the clubs tab (for example, `Clubs`) |
-   | `RESPONSES_TAB` | Name for the generated responses tab (for example, `Responses`) |
+   | `CONFIG.TITLE_PREFIX` | Prefix for created form titles |
+   | `CONFIG.ROOMS_TAB` | Name of the rooms tab |
+   | `CONFIG.CLUBS_TAB` | Name of the clubs tab |
+   | `CONFIG.RESPONSES_TAB` | Name for the generated responses tab |
 
-   Sheet tab names are read from these properties, so they can be changed without editing the code.
-5. Run these in order and approve the permission prompts:
+5. In **Project Settings > Script Properties**, set `SPREADSHEET_ID` to the Google Sheet ID and `TEMPLATE_FORM_ID` to the template Google Form ID.
+6. Run these in order and approve the permission prompts:
 
    | Function | What it does |
    | --- | --- |
@@ -66,7 +64,7 @@ The main script is attached to the main Sheet. For development, each person uses
    | `syncResponses` | Syncs once, so you can check a test submission |
    | `enableAutoRefresh` | Starts the 5-minute sync |
 
-6. On the **Triggers** page, turn on failure emails for the sync.
+7. On the **Triggers** page, turn on failure emails for the sync.
 
 In the main project, only one person should run `enableAutoRefresh`.
 
