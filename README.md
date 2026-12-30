@@ -7,7 +7,7 @@ A Google Apps Script app that records after-school club attendance in Google She
 ## Features
 
 - **Check-in:** each room has its own Google Form, opened by QR code.
-- **Sync:** responses from all rooms are collected into one Sheet every 5 minutes.
+- **Sync:** responses from all rooms are collected into one Sheet every 5 minutes. After the initial import, each run fetches only new responses.
 - **Admin dashboard:** shows attendance using the synced responses and the student list.
 - **Student history:** shows an individual student's past attendance.
 - **Room and club setup:** rooms and their clubs are listed in the Sheet and used to build the forms.
@@ -15,7 +15,7 @@ A Google Apps Script app that records after-school club attendance in Google She
 ## How it works
 
 1. A student submits the form for their room.
-2. `syncResponses` rewrites the responses tab from all room forms. It skips runs outside 6am-7pm New York time.
+2. `syncResponses` imports all existing responses on its first run, then appends new responses from all room forms. It skips scheduled runs outside 6am-7pm New York time.
 3. The dashboard and student history read from the Sheet.
 
 ## Data
@@ -25,7 +25,7 @@ A Google Apps Script app that records after-school club attendance in Google She
 | `Students` | `LastName`, `FirstName`, `Student DOE Email` |
 | `Rooms` | room, form link, edit link, QR doc link (master QR doc link in G1) |
 | `Clubs` | room, club |
-| Responses (name set by `RESPONSES_TAB`) | `Timestamp`, `Email Address`, `Room Number`, `Activity/Club` |
+| Responses (name set by `RESPONSES_TAB`) | `Timestamp`, `Email Address`, `Room Number`, `Activity/Club`; hidden `Response ID` column is used for deduplication |
 
 ## Getting started
 
@@ -61,17 +61,18 @@ The main script is attached to the main Sheet. For development, each person uses
    | `createRoomForms` | Creates and publishes a form for each room |
    | `updateClubChoices` | Fills each form's club list; rerun after editing `Clubs` |
    | `makeQrDocs` | Makes a QR doc per room and a master doc |
-   | `syncResponses` | Syncs once, so you can check a test submission |
+   | `syncResponses` | Imports all responses once, then syncs new ones |
+   | `rebuildResponses` | Reimports all responses and replaces the Responses tab |
    | `enableAutoRefresh` | Starts the 5-minute sync |
 
 7. On the **Triggers** page, turn on failure emails for the sync.
 
-In the main project, only one person should run `enableAutoRefresh`.
+In the main project, only one person should run `enableAutoRefresh`. It uses a project-wide Script Property to prevent later calls by other accounts from creating another trigger. Apps Script only exposes triggers owned by the current account, so remove any existing triggers owned by other accounts manually before setting up auto-refresh.
 
 ## Known limitations
 
 - One broken edit link stops the whole sync.
-- Manual edits to the responses tab are overwritten.
+- `rebuildResponses` replaces the Responses tab; avoid manual edits there.
 - QR codes come from api.qrserver.com, which receives the form links.
 - Sync time has not been tested with all forms (about 37 planned).
 

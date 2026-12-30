@@ -7,6 +7,7 @@ function onOpen() {
       .addItem('2. Update club choices', 'updateClubChoices')
       .addItem('3. Make QR docs (individual + master)', 'makeQrDocs')
       .addItem('Refresh responses now', 'syncResponses')
+      .addItem('Rebuild responses from all forms', 'rebuildResponses')
       .addItem('Turn on auto-refresh (every 5 min, 6 AM-7 PM)', 'enableAutoRefresh')
       .addToUi();
   } catch (e) {}
