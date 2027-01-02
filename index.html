@@ -7,7 +7,7 @@
       name="description"
       content="An after-school attendance dashboard"
     />
-    <title>Attendance | Clubhouse</title>
+    <title>Attendance</title>
     <style>
       :root {
         color-scheme: light;
@@ -66,62 +66,6 @@
         min-height: 100vh;
       }
 
-      .topbar {
-        display: flex;
-        min-height: 72px;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        padding: 0 clamp(20px, 5vw, 72px);
-        border-bottom: 1px solid var(--line);
-        background: var(--paper);
-      }
-
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        color: var(--ink);
-        font-size: 16px;
-        font-weight: 750;
-        letter-spacing: -0.03em;
-      }
-
-      .brand-mark {
-        display: grid;
-        width: 34px;
-        height: 34px;
-        place-items: center;
-        border-radius: 11px;
-        background: var(--green);
-        color: white;
-        font-size: 17px;
-      }
-
-      .topbar-right,
-      .profile {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-
-      .avatar {
-        display: grid;
-        width: 34px;
-        height: 34px;
-        place-items: center;
-        border-radius: 50%;
-        background: #eee8dc;
-        color: #665a44;
-        font-size: 12px;
-        font-weight: 750;
-      }
-
-      .profile-name {
-        font-size: 13px;
-        font-weight: 650;
-      }
-
       main {
         width: min(1200px, calc(100% - 48px));
         margin: 0 auto;
@@ -137,15 +81,6 @@
         margin-bottom: 25px;
       }
 
-      .eyebrow {
-        margin: 0 0 7px;
-        color: var(--green);
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-
       h1,
       h2,
       p {
@@ -157,11 +92,6 @@
         font-size: clamp(26px, 3vw, 34px);
         letter-spacing: -0.045em;
         line-height: 1.15;
-      }
-
-      .subtitle {
-        margin-bottom: 0;
-        color: var(--muted);
       }
 
       .filters {
@@ -179,6 +109,7 @@
 
       .filter-field {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         min-width: 0;
         gap: 5px;
       }
@@ -250,7 +181,7 @@
 
       .kpi-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 15px;
         margin: 14px 0 20px;
       }
@@ -282,22 +213,10 @@
       .kpi-label {
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 10px;
         color: var(--muted);
         font-size: 12px;
         font-weight: 650;
-      }
-
-      .kpi-icon {
-        display: grid;
-        width: 31px;
-        height: 31px;
-        place-items: center;
-        border-radius: 9px;
-        background: var(--green-pale);
-        color: var(--green);
-        font-size: 15px;
       }
 
       .kpi-value {
@@ -413,6 +332,31 @@
         justify-self: center;
       }
 
+      .activity-slice {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: opacity 140ms ease;
+      }
+
+      .activity-slice:focus {
+        outline: none;
+      }
+
+      .activity-slice:focus-visible {
+        stroke: var(--green-dark);
+        stroke-width: 3;
+      }
+
+      .activity-chart-layout.has-highlight
+        .activity-slice:not(.is-highlighted) {
+        opacity: 0.3;
+      }
+
+      .activity-slice.is-highlighted {
+        stroke: white;
+        stroke-width: 3;
+      }
+
       .activity-legend {
         display: grid;
         gap: 12px;
@@ -428,6 +372,28 @@
         align-items: start;
         gap: 8px;
         min-width: 0;
+        border-radius: 6px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .activity-legend-item:focus {
+        outline: none;
+      }
+
+      .activity-legend-item:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+      }
+
+      .activity-legend-item.is-highlighted {
+        color: var(--green-dark);
+      }
+
+      .activity-legend-item.is-highlighted .activity-legend-name {
+        text-decoration: underline;
+        text-decoration-color: var(--green);
+        text-underline-offset: 3px;
       }
 
       .activity-swatch {
@@ -494,6 +460,63 @@
       .activity-rank-percent {
         color: var(--muted);
         font-size: 11px;
+      }
+
+      .room-panel {
+        grid-column: 1 / -1;
+      }
+
+      .room-rank-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        max-height: min(360px, 50vh);
+        gap: 0 24px;
+        overflow-y: auto;
+        margin: 0;
+        padding: 4px 20px 14px;
+        list-style: none;
+        overscroll-behavior: contain;
+      }
+
+      .room-rank-item {
+        display: grid;
+        grid-template-columns: 24px minmax(70px, 0.7fr) minmax(60px, 1fr) 34px;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        padding: 10px 0;
+        border-bottom: 1px solid #edf0ed;
+      }
+
+      .room-rank-number,
+      .room-rank-count {
+        color: var(--muted);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .room-rank-count {
+        text-align: right;
+      }
+
+      .room-rank-name {
+        overflow-wrap: anywhere;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .room-rank-track {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: #eef1ee;
+      }
+
+      .room-rank-fill {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--green);
       }
 
       .table-panel {
@@ -661,6 +684,10 @@
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
+        .kpi-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
         .filter-field {
           width: 100%;
         }
@@ -701,21 +728,6 @@
       }
 
       @media (max-width: 600px) {
-        .topbar {
-          min-height: 62px;
-          gap: 8px;
-          padding: 0 14px;
-        }
-
-        .profile-name {
-          font-size: 10px;
-        }
-
-        .topbar-right,
-        .profile {
-          gap: 8px;
-        }
-
         main {
           width: calc(100% - 28px);
           padding-top: 22px;
@@ -763,11 +775,6 @@
           font-size: 11px;
         }
 
-        .kpi-icon {
-          width: 27px;
-          height: 27px;
-        }
-
         .content-grid {
           gap: 12px;
           margin-bottom: 12px;
@@ -793,6 +800,17 @@
         .activity-rank-list {
           padding-right: 14px;
           padding-left: 14px;
+        }
+
+        .room-rank-list {
+          grid-template-columns: minmax(0, 1fr);
+          padding-right: 14px;
+          padding-left: 14px;
+        }
+
+        .room-rank-item {
+          grid-template-columns: 22px minmax(70px, 0.7fr) minmax(48px, 1fr) 30px;
+          gap: 7px;
         }
 
         th,
@@ -831,8 +849,15 @@
         }
 
         .filter-field input[type="date"] {
-          width: 100%;
-          max-width: 100%;
+          display: block;
+          box-sizing: border-box;
+          inline-size: calc(100% - 12px);
+          width: calc(100% - 12px);
+          min-inline-size: 0;
+          min-width: 0;
+          max-inline-size: calc(100% - 12px);
+          max-width: calc(100% - 12px);
+          padding-inline: 8px;
         }
 
         .activity-chart-layout {
@@ -848,29 +873,6 @@
         main {
           width: calc(100% - 20px);
         }
-
-        .topbar {
-          gap: 6px;
-          padding: 0 8px;
-        }
-
-        .brand {
-          gap: 7px;
-          font-size: 15px;
-        }
-
-        .brand-mark,
-        .avatar {
-          width: 28px;
-          height: 28px;
-        }
-
-        .topbar-right,
-        .profile {
-          gap: 5px;
-        }
-
-
 
         .kpi-grid {
           grid-template-columns: minmax(0, 1fr);
@@ -888,25 +890,10 @@
   </head>
   <body>
     <div class="app-shell">
-      <header class="topbar">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">✳</span>
-          <span>clubhouse</span>
-        </div>
-        <div class="topbar-right">
-          <div class="profile">
-            <span class="avatar" aria-hidden="true">AD</span>
-            <span class="profile-name">Admin</span>
-          </div>
-        </div>
-      </header>
-
       <main>
         <section class="page-heading" aria-labelledby="page-title">
           <div>
-            <p class="eyebrow">Overview</p>
             <h1 id="page-title">Attendance</h1>
-            <p class="subtitle">See who's showing up and what they're into.</p>
           </div>
           <div class="filters" aria-label="Dashboard filters">
             <div class="filter-field">
@@ -919,6 +906,12 @@
               <input id="date-to" type="date" />
             </div>
             <div class="filter-field activity-filter-field">
+              <label for="room-filter">Room</label>
+              <select id="room-filter" aria-label="Filter by room">
+                <option value="all">All rooms</option>
+              </select>
+            </div>
+            <div class="filter-field">
               <label for="activity-filter">Activity</label>
               <select id="activity-filter" aria-label="Filter by activity">
                 <option value="all">All activities</option>
@@ -935,7 +928,7 @@
         <section class="kpi-grid" aria-label="Attendance summary">
           <article class="kpi-card">
             <div class="kpi-label">
-              Total check-ins <span class="kpi-icon" aria-hidden="true">↗</span>
+              Total check-ins
             </div>
             <strong class="kpi-value" id="total-checkins">0</strong>
             <span class="kpi-note">Visits in the selected period</span>
@@ -947,16 +940,23 @@
             aria-label="Show unique students"
           >
             <span class="kpi-label">
-              Unique students <span class="kpi-icon" aria-hidden="true">♙</span>
+              Unique students
             </span>
             <strong class="kpi-value" id="unique-students">0</strong>
             <span class="kpi-note">Click to view student list</span>
           </button>
           <article class="kpi-card">
             <div class="kpi-label">
-              Active clubs <span class="kpi-icon" aria-hidden="true">✳</span>
+              Active clubs
             </div>
             <strong class="kpi-value" id="active-clubs">0</strong>
+            <span class="kpi-note">With check-ins in this period</span>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">
+              Active rooms
+            </div>
+            <strong class="kpi-value" id="active-rooms">0</strong>
             <span class="kpi-note">With check-ins in this period</span>
           </article>
         </section>
@@ -990,6 +990,15 @@
             </div>
             <div id="activity-chart"></div>
           </article>
+          <article class="panel room-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Attendance by room</h2>
+                <p class="panel-description">Check-ins in the selected period</p>
+              </div>
+            </div>
+            <div id="room-breakdown"></div>
+          </article>
         </section>
 
         <section
@@ -1006,8 +1015,8 @@
               <input
                 id="student-search"
                 type="search"
-                placeholder="Search name, OSIS, email"
-                aria-label="Search students"
+                placeholder="Search student name"
+                aria-label="Search student names"
               />
             </div>
           </div>
@@ -1016,10 +1025,8 @@
               <thead>
                 <tr>
                   <th scope="col">Student</th>
-                  <th scope="col">OSIS</th>
-                  <th scope="col">Email</th>
                   <th scope="col">Check-ins</th>
-                  <th scope="col">Dates</th>
+                  <th scope="col">Days attended</th>
                 </tr>
               </thead>
               <tbody id="student-rows"></tbody>
@@ -1037,7 +1044,7 @@
             <div>
               <h2 id="history-title">Student history</h2>
               <p class="panel-description">
-                Repeat means 2+ check-ins for the same club on the same day.
+                Check-ins grouped by activity and date.
               </p>
             </div>
             <button class="filter-reset" id="close-history" type="button">

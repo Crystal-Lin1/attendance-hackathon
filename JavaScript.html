@@ -6,9 +6,12 @@
   const $ = (id) => document.getElementById(id);
   const dateFrom = $("date-from");
   const dateTo = $("date-to");
+  const roomFilter = $("room-filter");
   const activityFilter = $("activity-filter");
   const studentSearch = $("student-search");
   let selectedStudentId = null;
+  let highlightedActivityIndex = null;
+  let hoveredActivityIndex = null;
 
   function escapeHtml(value) {
     return String(value).replace(
@@ -27,13 +30,30 @@
   function getFilteredRows() {
     const from = dateFrom.value;
     const to = dateTo.value;
+    const room = roomFilter.value;
     const activity = activityFilter.value;
     return attendanceRows.filter(
       (row) =>
         row.date >= from &&
         row.date <= to &&
+        (room === "all" || row.room === room) &&
         (activity === "all" || row.activity === activity),
     );
+  }
+
+  function populateRoomFilter(rows) {
+    const selectedRoom = roomFilter.value;
+    const rooms = Array.from(
+      new Set(rows.map((row) => row.room).filter(Boolean)),
+    ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    roomFilter.innerHTML = '<option value="all">All rooms</option>';
+    rooms.forEach((room) => {
+      const option = document.createElement("option");
+      option.value = room;
+      option.textContent = room;
+      roomFilter.append(option);
+    });
+    roomFilter.value = rooms.includes(selectedRoom) ? selectedRoom : "all";
   }
 
   function populateActivityFilter(rows) {
@@ -76,10 +96,16 @@
   }
 
   function updateSummary(rows, studentSummaries) {
-    const activeActivities = new Set(rows.map((row) => row.activity));
+    const activeActivities = new Set(
+      rows
+        .map((row) => row.activity)
+        .filter((activity) => activity && activity !== "No activity selected"),
+    );
+    const activeRooms = new Set(rows.map((row) => row.room).filter(Boolean));
     $("total-checkins").textContent = rows.length.toLocaleString();
     $("unique-students").textContent = studentSummaries.length.toLocaleString();
     $("active-clubs").textContent = activeActivities.size.toLocaleString();
+    $("active-rooms").textContent = activeRooms.size.toLocaleString();
   }
 
   function drawTrend(rows) {
@@ -229,14 +255,14 @@
       let shape;
 
       if (percent === 1) {
-        shape = `<circle cx="100" cy="100" r="92" fill="${color}"><title>${escapeHtml(activity)}: ${count} check-ins (100%)</title></circle>`;
+        shape = `<circle class="activity-slice" data-slice-index="${index}" cx="100" cy="100" r="92" fill="${color}" tabindex="0" role="button" aria-label="Highlight ${escapeHtml(activity)}, ${count} check-ins, 100%"><title>${escapeHtml(activity)}: ${count} check-ins (100%)</title></circle>`;
       } else {
         const startX = 100 + 92 * Math.cos(angle);
         const startY = 100 + 92 * Math.sin(angle);
         const endX = 100 + 92 * Math.cos(endAngle);
         const endY = 100 + 92 * Math.sin(endAngle);
         const largeArc = percent > 0.5 ? 1 : 0;
-        shape = `<path d="M 100 100 L ${startX} ${startY} A 92 92 0 ${largeArc} 1 ${endX} ${endY} Z" fill="${color}"><title>${escapeHtml(activity)}: ${count} check-ins (${Math.round(percent * 100)}%)</title></path>`;
+        shape = `<path class="activity-slice" data-slice-index="${index}" d="M 100 100 L ${startX} ${startY} A 92 92 0 ${largeArc} 1 ${endX} ${endY} Z" fill="${color}" tabindex="0" role="button" aria-label="Highlight ${escapeHtml(activity)}, ${count} check-ins, ${Math.round(percent * 100)}%"><title>${escapeHtml(activity)}: ${count} check-ins (${Math.round(percent * 100)}%)</title></path>`;
       }
 
       angle = endAngle;
@@ -251,14 +277,14 @@
 
     $("activity-chart").innerHTML = `
       <div class="activity-chart-layout">
-        <svg class="activity-pie" viewBox="0 0 200 200" role="img" aria-label="Check-ins by activity">
+        <svg class="activity-pie" viewBox="0 0 200 200" role="group" aria-label="Check-ins by activity">
           ${slices.map((slice) => slice.shape).join("")}
         </svg>
         <ul class="activity-legend">
           ${slices
             .map(
-              ({ activity, count, percent, color }) => `
-                <li class="activity-legend-item">
+              ({ activity, count, percent, color }, index) => `
+                <li class="activity-legend-item" data-legend-index="${index}" tabindex="0" role="button" aria-label="Highlight ${escapeHtml(activity)}, ${count} check-ins, ${percent}%">
                   <span class="activity-swatch" style="background:${color}" aria-hidden="true"></span>
                   <span>
                     <span class="activity-legend-name">${escapeHtml(activity)}</span>
@@ -271,15 +297,105 @@
         </ul>
       </div>
     `;
+
+    highlightedActivityIndex = null;
+    hoveredActivityIndex = null;
+    const layout = $("activity-chart").querySelector(".activity-chart-layout");
+    const updateHighlight = () => {
+      const activeIndex =
+        hoveredActivityIndex === null
+          ? highlightedActivityIndex
+          : hoveredActivityIndex;
+      layout.classList.toggle("has-highlight", activeIndex !== null);
+      layout.querySelectorAll("[data-slice-index]").forEach((slice) => {
+        slice.classList.toggle(
+          "is-highlighted",
+          Number(slice.dataset.sliceIndex) === activeIndex,
+        );
+      });
+      layout.querySelectorAll("[data-legend-index]").forEach((item) => {
+        item.classList.toggle(
+          "is-highlighted",
+          Number(item.dataset.legendIndex) === activeIndex,
+        );
+      });
+    };
+    const addHighlightEvents = (element, index) => {
+      const toggleHighlight = () => {
+        highlightedActivityIndex =
+          highlightedActivityIndex === index ? null : index;
+        updateHighlight();
+      };
+      element.addEventListener("pointerenter", () => {
+        hoveredActivityIndex = index;
+        updateHighlight();
+      });
+      element.addEventListener("pointerleave", () => {
+        hoveredActivityIndex = null;
+        updateHighlight();
+      });
+      element.addEventListener("focus", () => {
+        hoveredActivityIndex = index;
+        updateHighlight();
+      });
+      element.addEventListener("blur", () => {
+        hoveredActivityIndex = null;
+        updateHighlight();
+      });
+      element.addEventListener("click", toggleHighlight);
+      element.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          highlightedActivityIndex = null;
+          hoveredActivityIndex = null;
+          updateHighlight();
+        } else if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleHighlight();
+        }
+      });
+    };
+    layout.querySelectorAll("[data-slice-index]").forEach((slice) => {
+      addHighlightEvents(slice, Number(slice.dataset.sliceIndex));
+    });
+    layout.querySelectorAll("[data-legend-index]").forEach((item) => {
+      addHighlightEvents(item, Number(item.dataset.legendIndex));
+    });
+  }
+
+  function drawRoomBreakdown(rows) {
+    const counts = new Map();
+    rows.forEach((row) => {
+      if (row.room) counts.set(row.room, (counts.get(row.room) || 0) + 1);
+    });
+    const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+    const maxCount = Math.max(1, ...sorted.map(([, count]) => count));
+    $("room-breakdown").innerHTML = sorted.length
+      ? `
+          <ol class="room-rank-list" aria-label="Rooms ranked by check-ins">
+            ${sorted
+              .map(
+                ([room, count], index) => `
+                  <li class="room-rank-item" aria-label="Room ${escapeHtml(room)}: ${count} ${count === 1 ? "check-in" : "check-ins"}">
+                    <span class="room-rank-number">${index + 1}</span>
+                    <span class="room-rank-name">${escapeHtml(room)}</span>
+                    <span class="room-rank-track" aria-hidden="true">
+                      <span class="room-rank-fill" style="width:${(count / maxCount) * 100}%"></span>
+                    </span>
+                    <span class="room-rank-count">${count}</span>
+                  </li>
+                `,
+              )
+              .join("")}
+          </ol>
+        `
+      : '<div class="chart-empty">No room check-ins for this selection.</div>';
   }
 
   function renderStudentTable(summaries) {
     const search = studentSearch.value.trim().toLowerCase();
     const filtered = summaries
       .filter((student) =>
-        `${student.name} ${student.osis} ${student.email}`
-          .toLowerCase()
-          .includes(search),
+        student.name.toLowerCase().includes(search),
       )
       .sort((a, b) => b.checkins - a.checkins || a.name.localeCompare(b.name));
 
@@ -291,15 +407,13 @@
             (student) => `
               <tr>
                 <td><button class="student-link" type="button" data-student-id="${escapeHtml(student.id)}">${escapeHtml(student.name)}</button></td>
-                <td>${escapeHtml(student.osis)}</td>
-                <td>${escapeHtml(student.email)}</td>
                 <td>${student.checkins}</td>
                 <td>${student.distinctDates}</td>
               </tr>
             `,
           )
           .join("")
-      : '<tr><td class="empty-row" colspan="5">No students match these filters.</td></tr>';
+      : '<tr><td class="empty-row" colspan="3">No students match these filters.</td></tr>';
 
     $("student-rows")
       .querySelectorAll("[data-student-id]")
@@ -324,18 +438,28 @@
         history.set(key, {
           date: row.date,
           activity: row.activity,
+          rooms: new Set(),
           checkins: 0,
         });
       }
-      history.get(key).checkins += 1;
+      const entry = history.get(key);
+      entry.checkins += 1;
+      if (row.room) entry.rooms.add(row.room);
     });
-    $("history-student").textContent = `${student.name} · OSIS ${student.osis}`;
+    $("history-student").textContent = student.name;
     $("history-list").innerHTML = history.size
       ? Array.from(history.values())
           .map(
             (entry) => `
               <div class="history-item">
                 <span>${escapeHtml(entry.activity)}</span>
+                <span class="history-room">${
+                  entry.rooms.size
+                    ? `Rooms: ${Array.from(entry.rooms)
+                        .map(escapeHtml)
+                        .join(", ")}`
+                    : ""
+                }</span>
                 <span class="history-date">${new Date(
                   `${entry.date}T12:00:00`,
                 ).toLocaleDateString("en-US", {
@@ -373,18 +497,20 @@
     updateSummary(rows, summaries);
     drawTrend(rows);
     drawActivityPie(rows);
+    drawRoomBreakdown(rows);
     renderStudentTable(summaries);
     if (selectedStudentId && !$("history-panel").classList.contains("hidden")) {
       showHistory(selectedStudentId);
     }
   }
 
-  [dateFrom, dateTo, activityFilter].forEach((control) =>
+  [dateFrom, dateTo, roomFilter, activityFilter].forEach((control) =>
     control.addEventListener("change", renderDashboard),
   );
   studentSearch.addEventListener("input", renderDashboard);
   $("reset-filters").addEventListener("click", () => {
     setDefaultDateRange(attendanceRows);
+    roomFilter.value = "all";
     activityFilter.value = "all";
     studentSearch.value = "";
     renderDashboard();
@@ -435,6 +561,7 @@
 
     students = [];
     attendanceRows = [];
+    populateRoomFilter([]);
     populateActivityFilter([]);
     setDataStatus("");
     renderDashboard();
@@ -453,6 +580,7 @@
 
         students = data.students;
         attendanceRows = data.attendanceRows;
+        populateRoomFilter(attendanceRows);
         populateActivityFilter(attendanceRows);
         setDefaultDateRange(attendanceRows);
         setDataStatus(
@@ -465,6 +593,7 @@
       .withFailureHandler((error) => {
         students = [];
         attendanceRows = [];
+        populateRoomFilter([]);
         populateActivityFilter([]);
         const message = error && error.message ? error.message : String(error);
         setDataStatus(`Could not load attendance data: ${message}`, true);

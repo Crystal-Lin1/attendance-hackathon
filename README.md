@@ -8,7 +8,7 @@ A Google Apps Script app that records after-school club attendance in Google She
 
 - **Check-in:** each room has its own Google Form, opened by QR code.
 - **Sync:** responses from all rooms are collected into one Sheet every 5 minutes. After the initial import, each run fetches only new responses.
-- **Admin dashboard:** shows attendance using the synced responses and the student list.
+- **Admin dashboard:** filters attendance by date, room, and activity; shows check-in trends, activity shares, room totals, and student history.
 - **Student history:** shows an individual student's past attendance.
 - **Room and club setup:** rooms and their clubs are listed in the Sheet and used to build the forms.
 
@@ -22,10 +22,12 @@ A Google Apps Script app that records after-school club attendance in Google She
 
 | Tab | Columns (data starts on row 2) |
 | --- | --- |
-| `Students` | `LastName`, `FirstName`, `Student DOE Email` |
-| `Rooms` | room, form link, edit link, QR doc link (master QR doc link in G1) |
-| `Clubs` | room, club |
-| Responses (name set by `RESPONSES_TAB`) | `Timestamp`, `Email Address`, `Room Number`, `Activity/Club`; hidden `Response ID` column is used for deduplication |
+| Student roster (detected by its headers; tab name can vary) | `LastName`, `FirstName`, `Student DOE Email` |
+| `Rooms` | `Room Number`, `Form Link`, `Edit Link`, `QR Code` (master QR doc link in G1) |
+| `Clubs` | `Room`, `Clubs` |
+| Responses (tab name set by `CONFIG.RESPONSES_TAB`) | `Timestamp`, `Email Address`, `Room Number`, `Activity/Club`; hidden `Response ID` column is used for deduplication |
+
+The dashboard uses student email only to match a response to the roster. It displays student names, not emails or OSIS numbers. Responses with no activity are still counted as check-ins and appear as **No activity selected** in activity breakdowns. Teacher records are not included in attendance summaries because response rows do not identify a teacher.
 
 ## Getting started
 
